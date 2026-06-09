@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Travel</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+    body{
+      background:linear-gradient(135deg,#ffdce7,#dff2ff);
+      padding:30px;
+      min-height:100vh;
+    }
+    .travel-bg{
+      position:fixed;
+      inset:0;
+      z-index:-1;
+      pointer-events:none;
+      overflow:hidden;
+    }
+    .travel-bg li{
+      position:absolute;
+      list-style:none;
+      font-size:30px;
+      opacity:0.15;
+      animation: floaty 10s ease-in-out infinite;
+    }
+    @keyframes floaty{
+      0%{transform:translateY(0px) rotate(0deg);}
+      50%{transform:translateY(-12px) rotate(5deg);}
+      100%{transform:translateY(0px) rotate(0deg);}
+    }
+    .wrap{max-width:900px;margin:0 auto;}
+    .header{
+      background:white;
+      padding:22px 25px;
+      border-radius:28px;
+      box-shadow:0 10px 25px rgba(0,0,0,.08);
+      margin-bottom:22px;
+    }
+    .back-link{
+      display:inline-block;
+      margin-bottom:10px;
+      font-size:14px;
+      color:#c44cff;
+      text-decoration:none;
+      font-weight:600;
+      transition:color 0.3s;
+    }
+    .back-link:hover{
+      color:#ff6b9d;
+    }
+    .header h1{font-size:26px;color:#c44cff;text-shadow:0 1px 8px rgba(255, 107, 157, 0.2);}
+    .grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:18px;
+    }
+    @media(min-width:900px){
+      .grid{grid-template-columns:1fr 1fr;}
+    }
+    .card{
+      background:white;
+      border-radius:28px;
+      padding:22px 25px;
+      box-shadow:0 8px 20px rgba(0,0,0,.08);
+    }
+    .card h2{font-size:18px;margin-bottom:12px;color:#c44cff;text-shadow:0 1px 8px rgba(255, 107, 157, 0.2);}
+    input,textarea,select{
+      width:100%;
+      padding:12px;
+      margin-top:8px;
+      border-radius:14px;
+      border:1px solid #ddd;
+      outline:none;
+      font-size:14px;
+    }
+    label{font-size:13px;color:#666;margin-top:10px;display:block;}
+    .btn{
+      margin-top:14px;
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:16px;
+      background:linear-gradient(to right,#5fc6ff,#49a9ff);
+      color:white;
+      font-size:15px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:.2s;
+    }
+    .btn:hover{transform:translateY(-2px);opacity:.9;}
+    .items{
+      list-style:none;
+      margin-top:8px;
+    }
+    .items li{
+      background:#f8f9fa;
+      border-radius:18px;
+      padding:14px 16px;
+      margin-top:10px;
+      box-shadow:0 3px 8px rgba(0,0,0,.04);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+    }
+    .empty-msg{color:#aaa;font-style:italic;margin-top:10px;}
+    .pill{
+      font-size:12px;
+      padding:4px 10px;
+      border-radius:999px;
+      background:#e9f7ff;
+      color:#1f6feb;
+      white-space:nowrap;
+    }
+  </style>
+</head>
+<body>
+  <ul class="travel-bg" aria-hidden="true">
+    <li style="left:6%; top:12%;">✈️</li>
+    <li style="left:18%; top:60%;">🌧️</li>
+    <li style="left:32%; top:20%;">🏔️</li>
+    <li style="left:46%; top:68%;">🚆</li>
+    <li style="left:60%; top:26%;">🏖️</li>
+    <li style="left:73%; top:58%;">🚤</li>
+    <li style="left:86%; top:18%;">🚲</li>
+    <li style="left:10%; top:85%;">🚗</li>
+    <li style="left:40%; top:88%;">🛣️</li>
+  </ul>
+
+  <div class="wrap">
+    <div class="header">
+      <a href="/" class="back-link">← Back to Home</a>
+      <h1>✈️ Travel</h1>
+      <p style="margin-top:8px;color:gray;">Add trips and list saved travel destinations.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>➕ Add Travel</h2>
+        <form method="post">
+          {% csrf_token %}
+          {{f.as_p}}
+          <button type="submit" class="btn">Save</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>📌 Saved Travels</h2>
+        <ul class="items">
+          {% for i in items %}
+            <li>
+              <span style="font-weight:bold;">{{i.destination}}</span>
+              <span class="pill">{{i.country}}</span>
+            </li>
+          {% empty %}
+            <div class="empty-msg">No travel saved yet.</div>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

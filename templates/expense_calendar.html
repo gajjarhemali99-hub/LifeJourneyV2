@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yearly Expense Calendar</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+    body{
+      background:linear-gradient(135deg,#ffdce7,#dff4ff);
+      padding:25px;
+      padding-bottom:90px;
+      min-height:100vh;
+    }
+    .header{
+      background:white;
+      padding:25px 28px;
+      border-radius:28px;
+      box-shadow:0 10px 25px rgba(0,0,0,.08);
+      margin-bottom:22px;
+    }
+    .header h1{font-size:24px;margin-bottom:6px;color:#c44cff;text-shadow:0 1px 8px rgba(255, 107, 157, 0.2);}
+    .header p{color:#777;font-size:14px;}
+    .year-scroll{
+      display:flex;
+      overflow-x:auto;
+      gap:10px;
+      padding-bottom:12px;
+      margin:18px 0 0;
+    }
+    .year-pill{
+      padding:10px 20px;
+      border-radius:999px;
+      background:white;
+      text-decoration:none;
+      color:#333;
+      font-size:14px;
+      box-shadow:0 4px 10px rgba(0,0,0,.08);
+      white-space:nowrap;
+    }
+    .year-pill.active{
+      background:#61c8ff;
+      color:white;
+      font-weight:bold;
+    }
+    .toast{
+      display:none;
+      margin-top:14px;
+      padding:12px 16px;
+      border-radius:14px;
+      background:#e8fff0;
+      color:#1a7a3a;
+      font-size:14px;
+      font-weight:bold;
+    }
+    .toast.show{display:block;}
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:18px;
+    }
+    @media(max-width:900px){
+      .grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    }
+    @media(max-width:600px){
+      .grid{grid-template-columns:1fr;}
+    }
+    .month-card{
+      background:white;
+      border-radius:24px;
+      padding:16px 18px;
+      box-shadow:0 8px 20px rgba(0,0,0,.08);
+      scroll-margin-top:20px;
+    }
+    .month-card.saved-flash{
+      animation: savedPulse 1.2s ease;
+    }
+    @keyframes savedPulse{
+      0%{box-shadow:0 0 0 0 rgba(97,200,255,.6);}
+      100%{box-shadow:0 8px 20px rgba(0,0,0,.08);}
+    }
+    .month-title{
+      font-weight:bold;
+      margin-bottom:10px;
+      font-size:15px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      color:#c44cff;
+      text-shadow:0 1px 8px rgba(255, 107, 157, 0.2);
+    }
+    .month-short{color:#aaa;font-size:12px;font-weight:normal;}
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:13px;
+    }
+    th,td{padding:6px 4px;text-align:left;}
+    th{color:#666;font-weight:600;}
+    input[type="number"], textarea{
+      width:100%;
+      font-size:13px;
+      padding:8px 10px;
+      border-radius:10px;
+      border:1px solid #ddd;
+      outline:none;
+    }
+    input:focus, textarea:focus{
+      border-color:#61c8ff;
+      box-shadow:0 0 0 3px rgba(97,200,255,.2);
+    }
+    textarea{
+      margin-top:8px;
+      resize:vertical;
+      min-height:55px;
+    }
+    .month-save-btn{
+      margin-top:12px;
+      width:100%;
+      padding:11px;
+      border:none;
+      border-radius:14px;
+      background:linear-gradient(to right,#5fc6ff,#49a9ff);
+      color:white;
+      font-size:14px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:.2s;
+    }
+    .month-save-btn:hover{
+      transform:translateY(-1px);
+      opacity:.95;
+    }
+    .sticky-bar{
+      position:fixed;
+      bottom:0;
+      left:0;
+      right:0;
+      background:rgba(255,255,255,.95);
+      backdrop-filter:blur(8px);
+      padding:12px 20px;
+      box-shadow:0 -4px 20px rgba(0,0,0,.1);
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:center;
+      z-index:100;
+    }
+    .sticky-bar p{
+      font-size:13px;
+      color:#666;
+      margin-right:8px;
+    }
+    .save-all-btn{
+      padding:12px 24px;
+      border:none;
+      border-radius:16px;
+      background:linear-gradient(to right,#56ab2f,#a8e063);
+      color:white;
+      font-size:14px;
+      font-weight:bold;
+      cursor:pointer;
+    }
+    .back-link{
+      display:inline-block;
+      margin-bottom:10px;
+      font-size:14px;
+      color:#c44cff;
+      text-decoration:none;
+      font-weight:600;
+      transition:color 0.3s;
+    }
+    .back-link:hover{
+      color:#ff6b9d;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a href="/" class="back-link">← Back to Home</a>
+    <h1>💰 Expense Manager – Calendar</h1>
+    <p>Fill any month and tap <b>Save</b> right on that card — no scrolling needed.</p>
+    <div id="savedToast" class="toast">✓ Saved successfully!</div>
+
+    <div class="year-scroll">
+      {% for y in years %}
+        <a href="?year={{y}}" class="year-pill {% if y == selected_year %}active{% endif %}">{{y}}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="grid">
+    {% for row in month_rows %}
+    <div class="month-card" id="month-{{row.key}}">
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_month">
+        <input type="hidden" name="year" value="{{selected_year}}">
+        <input type="hidden" name="month" value="{{row.full}}">
+        <input type="hidden" name="month_key" value="{{row.key}}">
+
+        <div class="month-title">
+          {{row.full}}
+          <span class="month-short">{{row.key|upper}}</span>
+        </div>
+
+        <table>
+          <tr>
+            <th style="width:42%;">Type</th>
+            <th>Amount (₹)</th>
+          </tr>
+          <tr>
+            <td>Expense</td>
+            <td>
+              <input type="number" step="0.01" min="0" name="expense" value="{{row.expense}}" placeholder="0">
+            </td>
+          </tr>
+          <tr>
+            <td>Saving</td>
+            <td>
+              <input type="number" step="0.01" min="0" name="saving" value="{{row.saving}}" placeholder="0">
+            </td>
+          </tr>
+        </table>
+
+        <textarea name="note" placeholder="Notes (optional)">{{row.note}}</textarea>
+
+        <button type="submit" class="month-save-btn">💾 Save {{row.full}}</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Optional: save all months at once (sticky, always visible) -->
+  <form method="POST" id="saveAllForm">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="save_all">
+    <input type="hidden" name="year" value="{{selected_year}}">
+    {% for row in month_rows %}
+    <input type="hidden" name="expense_{{row.key}}" id="hidden_exp_{{row.key}}">
+    <input type="hidden" name="saving_{{row.key}}" id="hidden_sav_{{row.key}}">
+    <input type="hidden" name="note_{{row.key}}" id="hidden_note_{{row.key}}">
+    {% endfor %}
+  </form>
+
+  <div class="sticky-bar">
+    <p>Tip: save each month on its card, or save everything:</p>
+    <button type="button" class="save-all-btn" onclick="submitSaveAll()">💾 Save All {{selected_year}}</button>
+  </div>
+
+  <script>
+  if (window.location.search.indexOf('saved=1') !== -1) {
+    document.getElementById('savedToast').classList.add('show');
+    var hash = window.location.hash;
+    if (hash) {
+      var el = document.querySelector(hash);
+      if (el) {
+        el.classList.add('saved-flash');
+        el.scrollIntoView({behavior:'smooth', block:'center'});
+      }
+    }
+    setTimeout(function(){ document.getElementById('savedToast').classList.remove('show'); }, 3000);
+  }
+
+  function submitSaveAll() {
+    document.querySelectorAll('.month-card form').forEach(function(form) {
+      var card = form.closest('.month-card');
+      var key = card.id.replace('month-', '');
+      var exp = form.querySelector('[name="expense"]');
+      var sav = form.querySelector('[name="saving"]');
+      var note = form.querySelector('[name="note"]');
+      document.getElementById('hidden_exp_' + key).value = exp ? exp.value : '';
+      document.getElementById('hidden_sav_' + key).value = sav ? sav.value : '';
+      document.getElementById('hidden_note_' + key).value = note ? note.value : '';
+    });
+    document.getElementById('saveAllForm').submit();
+  }
+  </script>
+</body>
+</html>

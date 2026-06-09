@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travel Planner</title>
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+
+body{
+background:linear-gradient(135deg,#ffdce7,#dff2ff);
+padding:30px;
+min-height:100vh;
+}
+
+/* Decorative background icons (travel theme) */
+.travel-bg{
+position:fixed;
+inset:0;
+z-index:-1;
+pointer-events:none;
+overflow:hidden;
+}
+
+.travel-bg li{
+position:absolute;
+list-style:none;
+font-size:34px;
+opacity:0.16;
+filter:grayscale(10%);
+animation: floaty 10s ease-in-out infinite;
+}
+
+@keyframes floaty{
+0%{transform:translateY(0px) rotate(0deg);}
+50%{transform:translateY(-12px) rotate(5deg);}
+100%{transform:translateY(0px) rotate(0deg);}
+}
+
+.header{
+background:white;
+padding:25px;
+border-radius:30px;
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+margin-bottom:30px;
+}
+
+.header h1{font-size:26px;color:#c44cff;text-shadow:0 1px 8px rgba(255, 107, 157, 0.2);}
+.header p{margin-top:8px;color:gray;}
+.back-link{
+display:inline-block;
+margin-bottom:10px;
+font-size:14px;
+color:#c44cff;
+text-decoration:none;
+font-weight:600;
+transition:color 0.3s;
+}
+.back-link:hover{
+color:#ff6b9d;
+}
+
+/* Two column layout */
+.regions{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:25px;
+margin-bottom:30px;
+}
+
+@media(max-width:700px){
+.regions{grid-template-columns:1fr;}
+}
+
+.region-card{
+background:white;
+border-radius:28px;
+padding:25px;
+box-shadow:0 8px 20px rgba(0,0,0,.08);
+}
+
+.region-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:18px;
+}
+
+.region-title{font-size:19px;font-weight:bold;color:#c44cff;text-shadow:0 1px 8px rgba(255, 107, 157, 0.2);}
+
+.add-btn{
+padding:10px 20px;
+border:none;
+border-radius:20px;
+font-size:14px;
+font-weight:bold;
+cursor:pointer;
+transition:.2s;
+color:white;
+}
+
+.add-india{background:linear-gradient(to right,#ff9966,#ff5e62);}
+.add-foreign{background:linear-gradient(to right,#56ab2f,#a8e063);}
+.add-btn:hover{transform:translateY(-2px);opacity:.9;}
+
+/* Destination list items */
+.dest-item{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:14px 18px;
+border-radius:18px;
+background:#f8f9fa;
+margin-bottom:10px;
+box-shadow:0 3px 8px rgba(0,0,0,.05);
+transition:.2s;
+}
+
+.dest-item:hover{background:#f0f0f0;}
+
+.dest-name-btn{
+font-size:16px;
+font-weight:bold;
+color:#333;
+background:none;
+border:none;
+cursor:pointer;
+text-align:left;
+padding:0;
+flex:1;
+}
+
+.dest-name-btn:hover{color:#3ab8ff;}
+
+.dest-actions{display:flex;gap:8px;flex-shrink:0;}
+
+.edit-btn{
+background:linear-gradient(to right,#5fc6ff,#49a9ff);
+border:none;
+padding:7px 14px;
+border-radius:15px;
+color:white;
+font-size:13px;
+cursor:pointer;
+transition:.2s;
+}
+
+.del-btn{
+background:linear-gradient(to right,#ff8ea9,#ff628f);
+border:none;
+padding:7px 14px;
+border-radius:15px;
+color:white;
+font-size:13px;
+cursor:pointer;
+transition:.2s;
+}
+
+.edit-btn:hover,.del-btn:hover{transform:scale(1.05);}
+
+.empty-msg{color:#bbb;font-style:italic;font-size:14px;padding:8px 0;}
+
+/* ===== TRIP DETAIL PAGE ===== */
+.trip-page{
+background:white;
+border-radius:30px;
+padding:28px;
+box-shadow:0 8px 20px rgba(0,0,0,.08);
+margin-bottom:30px;
+}
+
+.back-btn{
+background:#eee;
+border:none;
+padding:10px 22px;
+border-radius:20px;
+font-size:14px;
+cursor:pointer;
+margin-bottom:20px;
+transition:.2s;
+color:#c44cff;
+font-weight:600;
+text-decoration:none;
+display:inline-block;
+}
+
+.back-btn:hover{background:#ddd;color:#ff6b9d;}
+
+.trip-title{
+font-size:22px;
+font-weight:bold;
+margin-bottom:20px;
+color:#c44cff;
+text-shadow:0 1px 8px rgba(255, 107, 157, 0.2);
+}
+
+.badge{
+display:inline-block;
+font-size:12px;
+padding:4px 12px;
+border-radius:20px;
+margin-left:10px;
+vertical-align:middle;
+}
+
+.badge-india{background:#ffe0d0;color:#d94f00;}
+.badge-foreign{background:#d6f5d6;color:#2a7a00;}
+
+/* Tabs */
+.tabscroll{
+display:flex;
+gap:10px;
+overflow-x:auto;
+padding-bottom:12px;
+margin-bottom:22px;
+}
+
+.tab{
+padding:11px 22px;
+background:#f0f0f0;
+border:none;
+border-radius:25px;
+font-size:14px;
+font-weight:bold;
+cursor:pointer;
+white-space:nowrap;
+transition:.2s;
+}
+
+.tab.active{background:#61c8ff;color:white;}
+.tab:hover:not(.active){background:#ddd;}
+
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* Items inside tabs */
+.t-item{
+background:#f8f9fa;
+padding:15px 18px;
+border-radius:18px;
+margin-bottom:12px;
+box-shadow:0 3px 8px rgba(0,0,0,.04);
+}
+
+.t-item-top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.t-item-note{margin-top:7px;color:#777;font-size:14px;}
+
+.packed-item{opacity:.5;text-decoration:line-through;}
+
+.expense-total-bar{
+margin-top:18px;
+padding:18px 22px;
+border-radius:20px;
+background:linear-gradient(135deg,#fff5f7,#ffe8ef);
+border:2px solid #ffc6dd;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:10px;
+box-shadow:0 6px 16px rgba(255,94,98,.12);
+}
+
+.expense-total-bar .label{
+font-size:15px;
+color:#666;
+}
+
+.expense-total-bar .amount{
+font-size:26px;
+font-weight:bold;
+color:#ff5e62;
+}
+
+.expense-total-bar .count{
+font-size:13px;
+color:#999;
+width:100%;
+margin-top:2px;
+}
+
+.add-item-btn{
+margin-top:15px;
+width:100%;
+padding:14px;
+border:none;
+border-radius:15px;
+background:#61c8ff;
+color:white;
+font-size:15px;
+font-weight:bold;
+cursor:pointer;
+transition:.2s;
+}
+
+.add-item-btn:hover{background:#3ab8ff;}
+
+.save-notes-btn{
+margin-top:12px;
+width:100%;
+padding:14px;
+border:none;
+border-radius:15px;
+background:#61c8ff;
+color:white;
+font-size:15px;
+font-weight:bold;
+cursor:pointer;
+}
+
+/* Popup */
+.popupbg{
+display:none;
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:rgba(0,0,0,.45);
+z-index:999;
+}
+
+.popup{
+position:absolute;
+top:50%;left:50%;
+transform:translate(-50%,-50%);
+background:white;
+width:420px;
+padding:30px;
+border-radius:25px;
+}
+
+@media(max-width:500px){.popup{width:92%;}}
+
+.popup h2{margin-bottom:5px;font-size:19px;color:#c44cff;text-shadow:0 1px 8px rgba(255, 107, 157, 0.2);}
+.popup p.subtitle{color:#aaa;font-size:13px;margin-bottom:5px;}
+
+input,textarea,select{
+width:100%;
+padding:13px;
+margin-top:11px;
+border-radius:13px;
+border:1px solid #ddd;
+outline:none;
+font-size:14px;
+}
+
+textarea{resize:vertical;min-height:90px;}
+
+.popup-save{
+margin-top:16px;
+width:100%;
+padding:14px;
+border:none;
+border-radius:13px;
+background:#61c8ff;
+color:white;
+font-size:15px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.popup-close{
+margin-top:8px;
+width:100%;
+padding:13px;
+border:none;
+border-radius:13px;
+background:#eee;
+font-size:14px;
+cursor:pointer;
+}
+
+</style>
+</head>
+<body>
+
+<ul class="travel-bg" aria-hidden="true">
+  <li style="left:6%; top:12%; animation-delay:0s;">✈️</li>
+  <li style="left:18%; top:60%; animation-delay:1.2s;">🌧️</li>
+  <li style="left:32%; top:20%; animation-delay:2.3s;">🏔️</li>
+  <li style="left:46%; top:68%; animation-delay:3.1s;">🚆</li>
+  <li style="left:60%; top:26%; animation-delay:1.7s;">🏖️</li>
+  <li style="left:73%; top:58%; animation-delay:2.9s;">🚤</li>
+  <li style="left:86%; top:18%; animation-delay:0.7s;">🚲</li>
+  <li style="left:10%; top:85%; animation-delay:2.1s;">🚗</li>
+  <li style="left:40%; top:88%; animation-delay:1.0s;">🛣️</li>
+  <li style="left:78%; top:86%; animation-delay:2.6s;">🧭</li>
+</ul>
+
+<!-- ===== LIST PAGE (shown when no destination selected) ===== -->
+{% if not destination_obj %}
+
+<div class="header">
+<a href="/" class="back-link">← Back to Home</a>
+<h1>✈️ Travel Planner</h1>
+<p>Click a destination to plan your trip ✨</p>
+</div>
+
+<div class="regions">
+
+<!-- INDIA -->
+<div class="region-card">
+<div class="region-header">
+<span class="region-title">🇮🇳 India</span>
+<button class="add-btn add-india" onclick="openAdd('India')">➕ Add Place</button>
+</div>
+
+{% if india_destinations %}
+{% for dest in india_destinations %}
+<div class="dest-item">
+<button class="dest-name-btn" onclick="window.location.href='/travel-planner/?destination={{dest.id}}&tab=Places'">
+📍 {{dest.name}}
+</button>
+<div class="dest-actions">
+<button class="edit-btn" onclick="openEdit('{{dest.id}}','{{dest.name}}','{{dest.note|escapejs}}','India')">✏️ Edit</button>
+<button class="del-btn" onclick="confirmDelete('{{dest.id}}','{{dest.name}}')">🗑 Delete</button>
+</div>
+</div>
+{% endfor %}
+{% else %}
+<p class="empty-msg">No India destinations yet</p>
+{% endif %}
+</div>
+
+<!-- FOREIGN -->
+<div class="region-card">
+<div class="region-header">
+<span class="region-title">🌍 Foreign</span>
+<button class="add-btn add-foreign" onclick="openAdd('Foreign')">➕ Add Place</button>
+</div>
+
+{% if foreign_destinations %}
+{% for dest in foreign_destinations %}
+<div class="dest-item">
+<button class="dest-name-btn" onclick="window.location.href='/travel-planner/?destination={{dest.id}}&tab=Places'">
+📍 {{dest.name}}
+</button>
+<div class="dest-actions">
+<button class="edit-btn" onclick="openEdit('{{dest.id}}','{{dest.name}}','{{dest.note|escapejs}}','Foreign')">✏️ Edit</button>
+<button class="del-btn" onclick="confirmDelete('{{dest.id}}','{{dest.name}}')">🗑 Delete</button>
+</div>
+</div>
+{% endfor %}
+{% else %}
+<p class="empty-msg">No foreign destinations yet</p>
+{% endif %}
+</div>
+
+</div><!-- end regions -->
+
+{% endif %}
+
+
+<!-- ===== TRIP DETAIL PAGE (shown when destination selected) ===== -->
+{% if destination_obj %}
+
+<div class="header">
+<a href="/" class="back-link">← Back to Home</a>
+<h1>✈️ Travel Planner</h1>
+<p>Manage your trip details ✨</p>
+</div>
+
+<div class="trip-page">
+
+<button class="back-btn" onclick="window.location.href='/travel-planner/'">← Back to Places</button>
+
+<div class="trip-title">
+📍 {{destination_obj.name}}
+<span class="badge {% if destination_obj.region == 'India' %}badge-india{% else %}badge-foreign{% endif %}">
+{{destination_obj.region}}
+</span>
+</div>
+
+<!-- Tabs -->
+<div class="tabscroll">
+<button class="tab {% if selected_tab == 'Notes' %}active{% endif %}" onclick="goTab('Notes')">📝 Notes</button>
+<button class="tab {% if selected_tab == 'Places' %}active{% endif %}" onclick="goTab('Places')">🗺️ Places</button>
+<button class="tab {% if selected_tab == 'Expenses' %}active{% endif %}" onclick="goTab('Expenses')">💰 Expenses</button>
+<button class="tab {% if selected_tab == 'Budget' %}active{% endif %}" onclick="goTab('Budget')">📊 Budget</button>
+<button class="tab {% if selected_tab == 'Packing List' %}active{% endif %}" onclick="goTab('Packing List')">🎒 Packing List</button>
+<button class="tab {% if selected_tab == 'Others' %}active{% endif %}" onclick="goTab('Others')">📌 Others</button>
+</div>
+
+<!-- NOTES -->
+<div class="tab-panel {% if selected_tab == 'Notes' %}active{% endif %}" id="panel-Notes">
+<form method="POST" action="/travel-planner/?destination={{destination_obj.id}}&tab=Notes">
+{% csrf_token %}
+<input type="hidden" name="action" value="save_notes">
+<textarea name="trip_notes" rows="10"
+ placeholder="Write your trip plan, places to visit, itinerary, things to do...&#10;&#10;e.g.&#10;Day 1 - Arrive, check in&#10;Day 2 - City Palace, Lake Pichola&#10;Day 3 - ...">{{destination_obj.note}}</textarea>
+<button type="submit" class="save-notes-btn">💾 Save Notes</button>
+</form>
+</div>
+
+<!-- EXPENSES -->
+<div class="tab-panel {% if selected_tab == 'Expenses' %}active{% endif %}" id="panel-Expenses">
+{% if expenses %}
+{% for exp in expenses %}
+<div class="t-item expense-row" data-amount="{{exp.amount}}">
+<div class="t-item-top">
+<b>{{exp.name}}</b>
+<div style="display:flex;gap:8px;align-items:center;">
+<span class="exp-line-amount" style="font-weight:bold;color:#ff5e62;">₹{{exp.amount}}</span>
+<button class="del-btn" data-action="delete-expense" data-id="{{exp.id}}">🗑</button>
+</div>
+</div>
+{% if exp.note %}<p class="t-item-note">{{exp.note}}</p>{% endif %}
+</div>
+{% endfor %}
+
+<div class="expense-total-bar" id="expenseTotalBar">
+<div>
+<div class="label">Total Trip Expenses</div>
+<div class="count" id="expenseCount">{{expenses|length}} item{% if expenses|length != 1 %}s{% endif %}</div>
+</div>
+<div class="amount" id="expenseTotalDisplay">₹{{expense_total}}</div>
+</div>
+
+{% else %}
+<p class="empty-msg">No expenses yet 💸</p>
+<div class="expense-total-bar" id="expenseTotalBar" style="display:none;">
+<div>
+<div class="label">Total Trip Expenses</div>
+<div class="count" id="expenseCount">0 items</div>
+</div>
+<div class="amount" id="expenseTotalDisplay">₹0.00</div>
+</div>
+{% endif %}
+<button class="add-item-btn" onclick="openItemForm('expense')">➕ Add Expense</button>
+</div>
+
+<!-- BUDGET -->
+<div class="tab-panel {% if selected_tab == 'Budget' %}active{% endif %}" id="panel-Budget">
+{% if budgets %}
+{% for bud in budgets %}
+<div class="t-item">
+<div class="t-item-top">
+<b>{{bud.category}}</b>
+<div style="display:flex;gap:8px;align-items:center;">
+<span style="font-weight:bold;color:#56ab2f;">₹{{bud.amount}}</span>
+<button class="del-btn" data-action="delete-budget" data-id="{{bud.id}}">🗑</button>
+</div>
+</div>
+{% if bud.note %}<p class="t-item-note">{{bud.note}}</p>{% endif %}
+</div>
+{% endfor %}
+{% else %}
+<p class="empty-msg">No budget items yet 📈</p>
+{% endif %}
+<button class="add-item-btn" onclick="openItemForm('budget')">➕ Add Budget Item</button>
+</div>
+
+<!-- PACKING LIST -->
+<div class="tab-panel {% if selected_tab == 'Packing List' %}active{% endif %}" id="panel-Packing List">
+{% if packing_items %}
+{% for item in packing_items %}
+<div class="t-item {% if item.packed %}packed-item{% endif %}">
+<div class="t-item-top">
+<b>{{item.item}}</b>
+<div style="display:flex;gap:8px;">
+<button class="edit-btn" data-action="toggle-packed" data-id="{{item.id}}">
+{% if item.packed %}✓ Unpack{% else %}📦 Pack{% endif %}
+</button>
+<button class="del-btn" data-action="delete-packing" data-id="{{item.id}}">🗑</button>
+</div>
+</div>
+{% if item.note %}<p class="t-item-note">{{item.note}}</p>{% endif %}
+</div>
+{% endfor %}
+{% else %}
+<p class="empty-msg">No packing items yet 🧳</p>
+{% endif %}
+<button class="add-item-btn" onclick="openItemForm('packing')">➕ Add Packing Item</button>
+</div>
+
+<!-- PLACES TO VISIT -->
+<div class="tab-panel {% if selected_tab == 'Places' %}active{% endif %}" id="panel-Places">
+{% if trip_places %}
+{% for pl in trip_places %}
+<div class="t-item {% if pl.visited %}packed-item{% endif %}">
+<div class="t-item-top">
+<b>📍 {{pl.name}}</b>
+<div style="display:flex;gap:8px;">
+<button class="edit-btn" data-action="toggle-visited" data-id="{{pl.id}}">
+{% if pl.visited %}✓ Visited{% else %}👁 Mark Visited{% endif %}
+</button>
+<button class="del-btn" data-action="delete-place" data-id="{{pl.id}}">🗑</button>
+</div>
+</div>
+{% if pl.note %}<p class="t-item-note">{{pl.note}}</p>{% endif %}
+</div>
+{% endfor %}
+{% else %}
+<p class="empty-msg">No places added yet 🗺️</p>
+{% endif %}
+<button class="add-item-btn" onclick="openItemForm('place')">➕ Add Place to Visit</button>
+</div>
+
+<!-- OTHERS -->
+<div class="tab-panel {% if selected_tab == 'Others' %}active{% endif %}" id="panel-Others">
+{% if trip_others %}
+{% for oth in trip_others %}
+<div class="t-item">
+<div class="t-item-top">
+<b>📌 {{oth.title}}</b>
+<button class="del-btn" data-action="delete-other" data-id="{{oth.id}}">🗑</button>
+</div>
+{% if oth.note %}<p class="t-item-note">{{oth.note}}</p>{% endif %}
+</div>
+{% endfor %}
+{% else %}
+<p class="empty-msg">No other items yet 📌</p>
+{% endif %}
+<button class="add-item-btn" onclick="openItemForm('other')">➕ Add Item</button>
+</div>
+
+</div><!-- end trip-page -->
+
+{% endif %}
+
+
+<!-- ===== POPUPS ===== -->
+
+<!-- Add / Edit Destination -->
+<div class="popupbg" id="destPopup">
+<div class="popup">
+<h2 id="destPopupTitle">Add Destination</h2>
+<p class="subtitle" id="destPopupSubtitle"></p>
+<form method="POST" id="destForm">
+{% csrf_token %}
+<input type="hidden" name="action" id="destAction" value="add_destination">
+<input type="hidden" name="region" id="destRegion" value="India">
+<input type="hidden" name="dest_id" id="destEditId" value="">
+<input name="name" id="destNameInput" placeholder="Place name (e.g. Udaipur, Bali)">
+<textarea name="note" id="destNoteInput" placeholder="Short description (optional)"></textarea>
+<button type="submit" class="popup-save" id="destSaveBtn">➕ Add</button>
+</form>
+<button class="popup-close" onclick="closePopup('destPopup')">Close</button>
+</div>
+</div>
+
+<!-- Add Item (Expense / Budget / Packing) -->
+<div class="popupbg" id="itemPopup">
+<div class="popup">
+<h2 id="itemPopupTitle">Add Item</h2>
+<form method="POST" id="itemForm"
+ action="/travel-planner/?destination={{destination_obj.id}}&tab={{selected_tab}}">
+{% csrf_token %}
+<input type="hidden" name="action" id="itemAction">
+
+<div id="expFields" style="display:none">
+<input name="exp_name" id="exp_name" placeholder="Expense name (e.g. Hotel, Food)">
+<input name="exp_amount" id="exp_amount" type="number" step="0.01" min="0" placeholder="Amount (₹)">
+<textarea name="exp_note" id="exp_note" placeholder="Notes (optional)"></textarea>
+</div>
+
+<div id="budFields" style="display:none">
+<input name="bud_category" id="bud_category" placeholder="Category (e.g. Transport, Stay)">
+<input name="bud_amount" id="bud_amount" type="number" step="0.01" min="0" placeholder="Amount (₹)">
+<textarea name="bud_note" id="bud_note" placeholder="Notes (optional)"></textarea>
+</div>
+
+<div id="packFields" style="display:none">
+<input name="pack_item" id="pack_item" placeholder="Item to pack (e.g. Passport, Sunscreen)">
+<textarea name="pack_note" id="pack_note" placeholder="Notes (optional)"></textarea>
+</div>
+
+<div id="placeFields" style="display:none">
+<input name="place_name" id="place_name" placeholder="Place to visit (e.g. City Palace, Eiffel Tower)">
+<textarea name="place_note" id="place_note" placeholder="Notes (optional)"></textarea>
+</div>
+
+<div id="otherFields" style="display:none">
+<input name="other_title" id="other_title" placeholder="Title (e.g. Hotel Booking, Visa Info)">
+<textarea name="other_note" id="other_note" placeholder="Details / notes"></textarea>
+</div>
+
+<button type="submit" class="popup-save">Save</button>
+</form>
+<button class="popup-close" onclick="closePopup('itemPopup')">Close</button>
+</div>
+</div>
+
+<!-- Hidden delete forms -->
+<form method="POST" id="deleteDestForm" style="display:none">
+{% csrf_token %}
+<input type="hidden" name="action" value="delete_destination">
+<input type="hidden" name="destination_id" id="deleteDestId">
+</form>
+
+<form method="POST" id="deleteItemForm" style="display:none"
+ action="/travel-planner/?destination={{destination_obj.id}}&tab={{selected_tab}}">
+{% csrf_token %}
+<input type="hidden" name="action" id="deleteItemAction">
+<input type="hidden" name="item_id" id="deleteItemId">
+</form>
+
+<form method="POST" id="togglePackForm" style="display:none"
+ action="/travel-planner/?destination={{destination_obj.id}}&tab=Packing List">
+{% csrf_token %}
+<input type="hidden" name="action" value="toggle_packed">
+<input type="hidden" name="item_id" id="togglePackId">
+</form>
+
+<form method="POST" id="toggleVisitedForm" style="display:none"
+ action="/travel-planner/?destination={{destination_obj.id}}&tab=Places">
+{% csrf_token %}
+<input type="hidden" name="action" value="toggle_visited">
+<input type="hidden" name="item_id" id="toggleVisitedId">
+</form>
+
+
+<script>
+
+/* ---- Destination popup (Add / Edit) ---- */
+function openAdd(region){
+ document.getElementById('destPopupTitle').textContent =
+  region === 'India' ? '🇮🇳 Add India Place' : '🌍 Add Foreign Place';
+ document.getElementById('destPopupSubtitle').textContent = '';
+ document.getElementById('destAction').value = 'add_destination';
+ document.getElementById('destRegion').value = region;
+ document.getElementById('destEditId').value = '';
+ document.getElementById('destNameInput').value = '';
+ document.getElementById('destNoteInput').value = '';
+ document.getElementById('destSaveBtn').textContent = '➕ Add';
+ document.getElementById('destForm').action = '/travel-planner/';
+ document.getElementById('destPopup').style.display = 'block';
+}
+
+function openEdit(id, name, note, region){
+ document.getElementById('destPopupTitle').textContent = '✏️ Edit Place';
+ document.getElementById('destPopupSubtitle').textContent = region;
+ document.getElementById('destAction').value = 'edit_destination';
+ document.getElementById('destRegion').value = region;
+ document.getElementById('destEditId').value = id;
+ document.getElementById('destNameInput').value = name;
+ document.getElementById('destNoteInput').value = note;
+ document.getElementById('destSaveBtn').textContent = '💾 Save';
+ document.getElementById('destForm').action = '/travel-planner/';
+ document.getElementById('destPopup').style.display = 'block';
+}
+
+function confirmDelete(id, name){
+ if(!confirm('Delete "' + name + '" and all its data?')) return;
+ document.getElementById('deleteDestId').value = id;
+ document.getElementById('deleteDestForm').action = '/travel-planner/';
+ document.getElementById('deleteDestForm').submit();
+}
+
+/* ---- Tab switching ---- */
+function goTab(tab){
+ window.location.href = '/travel-planner/?destination={{destination_obj.id|default:""}}&tab=' + encodeURIComponent(tab);
+}
+
+/* ---- Item popup ---- */
+function openItemForm(type){
+ ['expFields','budFields','packFields','placeFields','otherFields'].forEach(function(id){
+  document.getElementById(id).style.display = 'none';
+ });
+ /* clear all inputs/textareas in popup */
+ document.querySelectorAll('#itemForm input:not([type=hidden]),#itemForm textarea').forEach(function(el){
+  el.value='';
+ });
+ const map = {
+  'expense':  ['💰 Add Expense',       'add_expense', 'expFields'],
+  'budget':   ['📊 Add Budget Item',   'add_budget',  'budFields'],
+  'packing':  ['🎒 Add Packing Item',  'add_packing', 'packFields'],
+  'place':    ['🗺️ Add Place to Visit','add_place',   'placeFields'],
+  'other':    ['📌 Add Other Item',    'add_other',   'otherFields'],
+ };
+ const [title, action, fieldsId] = map[type];
+ document.getElementById('itemPopupTitle').textContent = title;
+ document.getElementById('itemAction').value = action;
+ document.getElementById(fieldsId).style.display = 'block';
+ document.getElementById('itemPopup').style.display = 'block';
+}
+
+function closePopup(id){ document.getElementById(id).style.display = 'none'; }
+
+/* ---- Button actions (delete / toggle) ---- */
+document.addEventListener('click', function(e){
+ const btn = e.target.closest('[data-action]');
+ if(!btn) return;
+ const action = btn.getAttribute('data-action');
+ const id = btn.getAttribute('data-id');
+
+ if(action === 'delete-expense'){
+  if(!confirm('Delete this expense?')) return;
+  document.getElementById('deleteItemAction').value = 'delete_expense';
+  document.getElementById('deleteItemId').value = id;
+  document.getElementById('deleteItemForm').submit();
+ }
+ if(action === 'delete-budget'){
+  if(!confirm('Delete this budget item?')) return;
+  document.getElementById('deleteItemAction').value = 'delete_budget';
+  document.getElementById('deleteItemId').value = id;
+  document.getElementById('deleteItemForm').submit();
+ }
+ if(action === 'delete-packing'){
+  if(!confirm('Delete this item?')) return;
+  document.getElementById('deleteItemAction').value = 'delete_packing';
+  document.getElementById('deleteItemId').value = id;
+  document.getElementById('deleteItemForm').submit();
+ }
+ if(action === 'toggle-packed'){
+  document.getElementById('togglePackId').value = id;
+  document.getElementById('togglePackForm').submit();
+ }
+ if(action === 'toggle-visited'){
+  document.getElementById('toggleVisitedId').value = id;
+  document.getElementById('toggleVisitedForm').submit();
+ }
+ if(action === 'delete-place'){
+  if(!confirm('Delete this place?')) return;
+  document.getElementById('deleteItemAction').value = 'delete_place';
+  document.getElementById('deleteItemId').value = id;
+  document.getElementById('deleteItemForm').submit();
+ }
+ if(action === 'delete-other'){
+  if(!confirm('Delete this item?')) return;
+  document.getElementById('deleteItemAction').value = 'delete_other';
+  document.getElementById('deleteItemId').value = id;
+  document.getElementById('deleteItemForm').submit();
+ }
+});
+
+</script>
+</body>
+</html>

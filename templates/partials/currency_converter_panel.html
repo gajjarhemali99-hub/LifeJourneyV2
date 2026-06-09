@@ -1,0 +1,53 @@
+<div class="converter">
+
+<form method="post" action="/currency-converter/">
+{% csrf_token %}
+
+<div class="field">
+<label for="amount">Amount</label>
+<input
+type="number"
+id="amount"
+name="amount"
+step="any"
+min="0"
+placeholder="Enter amount"
+value="{{ amount|default:'' }}"
+required>
+</div>
+
+<div class="field">
+<label for="currency">From Currency</label>
+<select id="currency" name="currency">
+{% for code, name in currencies %}
+<option value="{{ code }}" {% if code == selected_currency %}selected{% endif %}>
+{{ code }} – {{ name }}
+</option>
+{% endfor %}
+</select>
+</div>
+
+<button type="submit" class="btn">Convert to ₹ INR</button>
+
+</form>
+
+{% if converted %}
+<div class="result">
+<div class="result-label">Converted Amount</div>
+<div class="result-amount">₹ {{ converted }}</div>
+<div class="result-rate">
+1 {{ selected_currency }} = ₹ {{ rate }} INR
+{% if rate_date %} (as of {{ rate_date }}){% endif %}
+</div>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="error">{{ error }}</div>
+{% endif %}
+
+</div>
+
+<p class="currencies-note">
+Rates provided by Frankfurter API • Updated daily
+</p>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+
+<style>
+
+body{
+
+margin:0;
+padding:30px;
+font-family:Arial;
+
+background:
+linear-gradient(
+135deg,
+#ffdce7,
+#dff4ff
+);
+
+}
+
+.header{
+
+background:white;
+
+padding:25px;
+
+border-radius:30px;
+
+margin-bottom:30px;
+
+box-shadow:
+0px 10px 25px rgba(0,0,0,.08);
+
+}
+
+.back-link{
+display:inline-block;
+margin-bottom:10px;
+font-size:14px;
+color:#c44cff;
+text-decoration:none;
+font-weight:600;
+transition:color 0.3s;
+}
+.back-link:hover{
+color:#ff6b9d;
+}
+
+.header h1{
+color:#c44cff;
+text-shadow:0 1px 8px rgba(255, 107, 157, 0.2);
+}
+
+.monthscroll{
+
+display:flex;
+
+overflow-x:auto;
+
+gap:12px;
+
+padding-bottom:15px;
+
+}
+
+.month{
+
+padding:12px 28px;
+
+background:white;
+
+border-radius:30px;
+
+text-decoration:none;
+
+color:black;
+
+white-space:nowrap;
+
+box-shadow:
+0px 5px 10px rgba(0,0,0,.08);
+
+font-weight:500;
+
+transition:.3s;
+
+}
+
+.month:hover{
+
+transform:translateY(-3px);
+
+box-shadow:
+0px 8px 15px rgba(0,0,0,.12
+);
+
+}
+
+.active{
+
+background:linear-gradient(
+to right,
+#7cdfff,
+#5fc6ff
+);
+
+color:white;
+
+font-weight:bold;
+
+box-shadow:
+0px 5px 15px rgba(124,223,255,.4
+);
+
+}
+
+.notebook{
+
+margin-top:30px;
+
+background:white;
+
+padding:35px;
+
+border-radius:30px;
+
+box-shadow:
+0px 10px 25px rgba(0,0,0,.08);
+
+}
+
+textarea{
+
+width:100%;
+
+height:500px;
+
+border:none;
+
+outline:none;
+
+font-size:18px;
+
+line-height:40px;
+
+padding:20px;
+
+padding-top:28px;
+
+padding-bottom:20px;
+
+resize:none;
+
+overflow-y:auto;
+
+background-image:
+linear-gradient(
+transparent,
+transparent 39px,
+#e0e0e0 39px
+);
+
+background-size:
+100% 40px;
+
+background-attachment:local;
+
+}
+
+.save{
+
+margin-top:20px;
+
+width:100%;
+
+padding:18px;
+
+border:none;
+
+border-radius:25px;
+
+background:linear-gradient(
+to right,
+#6ec8ff,
+#4fa8ff
+);
+
+color:white;
+
+font-size:16px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+transition:.3s;
+
+box-shadow:
+0px 5px 15px rgba(110,200,255,.3
+);
+
+}
+
+.save:hover{
+
+transform:translateY(-3px);
+
+box-shadow:
+0px 8px 20px rgba(110,200,255,.4
+);
+
+}
+
+textarea::-webkit-scrollbar{
+
+width:8px;
+
+}
+
+textarea::-webkit-scrollbar-track{
+
+background:#f1f1f1;
+
+border-radius:10px;
+
+}
+
+textarea::-webkit-scrollbar-thumb{
+
+background:#c1c1c1;
+
+border-radius:10px;
+
+}
+
+textarea::-webkit-scrollbar-thumb:hover{
+
+background:#a1a1a1;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+
+<div class="header">
+
+<a href="/" class="back-link">← Back to Home</a>
+
+<h1>
+
+📖 Expense Notebook
+
+</h1>
+
+<p>
+
+Track daily, monthly and yearly thoughts ✨
+
+</p>
+
+</div>
+
+
+
+<div class="monthscroll">
+
+{% for m in months %}
+
+<a
+
+class="month {% if m == selected %}active{% endif %}"
+
+href="?month={{m}}">
+
+{{m}}
+
+</a>
+
+{% endfor %}
+
+</div>
+
+
+
+<div class="notebook">
+
+<h2>
+
+{{selected}} Notes
+
+</h2>
+
+<form method="POST">
+
+{% csrf_token %}
+
+<input
+type="hidden"
+name="month"
+value="{{selected}}">
+
+<textarea
+name="note"
+placeholder="Write your month journey here...">{{note_obj.note|default:''}}</textarea>
+
+<button
+class="save">
+
+Save Notes
+
+</button>
+
+</form>
+
+</div>
+
+</body>
+
+</html>
